@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Pharos ALPHA — Speed Dashboard</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,300;0,400;0,700;0,900;1,900&family=Orbitron:wght@400;700;900&family=Cousine:wght@400;700&display=swap');
+
+:root {
+  --bg: #03000f;
+  --bg2: #08001a;
+  --hot: #ff0090;
+  --hot2: #ff40a8;
+  --hot-glow: rgba(255,0,144,0.2);
+  --elec: #00d4ff;
+  --elec2: #40e0ff;
+  --elec-glow: rgba(0,212,255,0.15);
+  --yellow: #ffe500;
+  --ink: #ffffff;
+  --muted: #8890aa;
+  --dim: #1e1a30;
+  --mono: 'Cousine', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Exo 2', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  padding: 16px;
+  overflow-x: hidden;
+  background-image:
+    repeating-linear-gradient(90deg, transparent, transparent 79px, rgba(0,212,255,0.03) 80px),
+    linear-gradient(180deg, rgba(255,0,144,0.04) 0%, transparent 40%),
+    radial-gradient(ellipse 80% 40% at 50% 100%, rgba(0,212,255,0.06), transparent 70%);
+}
+
+/* CUSTOM CURSOR */
+body { cursor: crosshair; }
+
+.page { max-width: 1300px; margin: 0 auto; display: grid; gap: 10px; }
+
+/* HEADER */
+.header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: stretch;
+  gap: 0;
+  border: 1px solid rgba(255,0,144,0.3);
+  background: var(--bg2);
+  position: relative;
+  overflow: hidden;
+}
+
+.header::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--hot), var(--elec), var(--hot));
+  background-size: 200% 100%;
+  animation: slide 3s linear infinite;
+}
+
+@keyframes slide {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 200% 0%; }
+}
+
+.header-brand {
+  padding: 16px 28px;
+  border-right: 1px solid rgba(255,0,144,0.2);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-hex {
+  width: 36px; height: 36px;
+  background: var(--hot);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 900;
+  color: white;
+  box-shadow: 0 0 20px var(--hot-glow);
+  animation: hex-pulse 3s ease-in-out infinite;
+}
+
+@keyframes hex-pulse {
+  0%, 100% { box-shadow: 0 0 20px var(--hot-glow); }
+  50% { box-shadow: 0 0 40px rgba(255,0,144,0.4), 0 0 60px rgba(255,0,144,0.2); }
+}
+
+.wordmark {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.wordmark-sub {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--hot);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.header-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.h-tag {
+  padding: 0 20px;
+  border-left: 1px solid var(--dim);
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.header-right {
+  padding: 0 22px;
+  border-left: 1px solid rgba(0,212,255,0.2);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  color: var(--elec);
+  letter-spacing: 0.08em;
+}
+
+.live-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0,212,255,0.08);
+  border: 1px solid rgba(0,212,255,0.25);
+  padding: 5px 12px;
+  border-radius: 4px;
+}
+
+.live-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--elec);
+  box-shadow: 0 0 8px var(--elec);
+  animation: blink 1.5s ease-in-out infinite;
+}
+
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* HERO */
+.hero {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 10px;
+  min-height: 400px;
+}
+
+.hero-main {
+  background: var(--bg2);
+  border: 1px solid rgba(255,0,144,0.2);
+  padding: 40px;
+  position: relative;
+  overflow: hidden;
+  clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 30px, 100% 100%, 0 100%);
+}
+
+.hero-main::before {
+  content: '';
+  position: absolute;
+  top: -100px; left: -100px;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, var(--hot-glow), transparent 60%);
+  pointer-events: none;
+}
+
+.hero-main::after {
+  content: 'PHAROS';
+  position: absolute;
+  bottom: -20px; right: 0;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 120px;
+  font-weight: 900;
+  color: rgba(255,0,144,0.04);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.kicker {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hot);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.kicker::before { content: '▶'; font-size: 8px; }
+
+h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(38px, 5.5vw, 72px);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  position: relative;
+  z-index: 1;
+}
+
+h1 .hot { color: var(--hot); text-shadow: 0 0 30px var(--hot-glow); }
+h1 .elec { color: var(--elec); text-shadow: 0 0 30px var(--elec-glow); }
+
+.hero-copy {
+  margin-top: 18px;
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: var(--muted);
+  font-weight: 300;
+  max-width: 520px;
+  position: relative;
+  z-index: 1;
+}
+
+.specs {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 8px;
+  margin-top: 28px;
+  position: relative;
+  z-index: 1;
+}
+
+.spec {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--dim);
+  padding: 12px;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+}
+
+.spec strong {
+  display: block;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9px;
+  color: var(--hot);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+
+.spec span { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+/* HERO SIDE */
+.hero-side { display: grid; gap: 10px; }
+
+.feat {
+  background: var(--bg2);
+  border: 1px solid var(--dim);
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  position: relative;
+  overflow: hidden;
+}
+
+.feat.f1 {
+  border-top: 2px solid var(--hot);
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+}
+
+.feat.f1::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, var(--hot-glow), transparent 65%);
+}
+
+.feat.f2 { border-top: 2px solid var(--elec); }
+
+.feat.f2::before {
+  content: '';
+  position: absolute;
+  bottom: -60px; left: -60px;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, var(--elec-glow), transparent 65%);
+}
+
+.feat-tag {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.feat.f1 .feat-tag { color: var(--hot); }
+.feat.f2 .feat-tag { color: var(--elec); }
+
+.feat h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.feat p { font-size: 13px; color: var(--muted); line-height: 1.7; position: relative; z-index: 1; }
+
+/* STAT BAR */
+.stat-bar {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 0;
+  background: var(--bg2);
+  border: 1px solid rgba(0,212,255,0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-bar::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--elec), transparent);
+  background-size: 200% 100%;
+  animation: sweep 4s linear infinite;
+}
+
+@keyframes sweep { 0% { background-position: -100% 0; } 100% { background-position: 300% 0; } }
+
+.stat {
+  padding: 20px 24px;
+  border-right: 1px solid var(--dim);
+  position: relative;
+  transition: background 0.25s;
+}
+
+.stat:last-child { border-right: none; }
+.stat:hover { background: rgba(0,212,255,0.04); }
+
+.stat.loaded::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--elec);
+  box-shadow: 0 0 8px var(--elec);
+}
+
+.stat-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.stat-value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+}
+
+.stat-value.loading { font-family: var(--mono); font-size: 13px; color: var(--dim); font-weight: 400; }
+
+.stat-meta { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 8px; }
+.stat-meta .loading { color: var(--dim); }
+
+/* ROWS */
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* PANELS */
+.panel {
+  background: var(--bg2);
+  border: 1px solid var(--dim);
+  padding: 24px;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--dim);
+}
+
+h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.panel-head p { width: 100%; margin-top: 6px; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+
+.status {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  padding: 4px 10px;
+  border: 1px solid var(--dim);
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.status.live { color: var(--elec); border-color: rgba(0,212,255,0.3); }
+
+/* FEED */
+.feed {
+  background: #010008;
+  border: 1px solid rgba(0,212,255,0.15);
+  padding: 16px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.9;
+  color: var(--elec);
+  min-height: 220px;
+  white-space: pre-wrap;
+}
+
+/* CARDS */
+.cards { display: grid; gap: 6px; }
+
+.card {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--dim);
+  padding: 14px 16px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  transition: border-color 0.2s, background 0.2s;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+}
+
+.card:hover { border-color: rgba(255,0,144,0.3); background: rgba(255,0,144,0.04); }
+
+.card-bar { width: 3px; min-height: 40px; border-radius: 2px; flex-shrink: 0; }
+.bar-hot { background: var(--hot); box-shadow: 0 0 8px var(--hot-glow); }
+.bar-elec { background: var(--elec); box-shadow: 0 0 8px var(--elec-glow); }
+.bar-yellow { background: var(--yellow); }
+
+.card h4 { font-family: 'Exo 2', sans-serif; font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 5px; letter-spacing: 0.01em; }
+.card p, .card li { font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+.card ul { padding-left: 14px; }
+.card li { margin-bottom: 3px; }
+.card li span { color: var(--elec); font-family: var(--mono); font-size: 11px; }
+
+/* META */
+.meta-row {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  margin-top: 14px; font-family: var(--mono); font-size: 10px; color: var(--muted);
+  padding-top: 14px; border-top: 1px solid var(--dim);
+}
+
+/* LINK GRID */
+.link-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+
+.link-grid a {
+  text-decoration: none;
+  color: var(--muted);
+  border: 1px solid var(--dim);
+  padding: 7px 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+  transition: all 0.15s;
+}
+
+.link-grid a:hover { color: var(--hot); border-color: rgba(255,0,144,0.4); background: rgba(255,0,144,0.06); }
+
+/* BOTTOM */
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--bg2);
+  border: 1px solid var(--dim);
+  padding: 14px 22px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.bottom .sig { color: var(--hot); }
+
+@media(max-width:960px){ .hero, .row { grid-template-columns: 1fr; } .stat-bar { grid-template-columns: 1fr 1fr; } .specs { grid-template-columns: 1fr 1fr; } }
+@media(max-width:520px){ .stat-bar, .specs { grid-template-columns: 1fr; } h1 { font-size: 36px; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-brand">
+    <div class="brand-hex">P</div>
+    <div>
+      <div class="wordmark">PHAROS</div>
+      <div class="wordmark-sub">Alpha · Builder Dashboard</div>
+    </div>
+  </div>
+  <div class="header-center">
+    <div class="h-tag">// Live RPC Data</div>
+    <div class="h-tag">No Wallet Required</div>
+    <div class="h-tag">Builder-Facing</div>
+  </div>
+  <div class="header-right">
+    <div class="live-badge"><div class="live-dot"></div>ONLINE</div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-main">
+    <div class="kicker">Init — Pharos Alpha Builder Surface</div>
+    <h1><span class="hot">PHAROS</span><br/><span class="elec">IN MOTION</span></h1>
+    <div class="hero-copy">A cleaner builder-facing surface for the Pharos ecosystem, combining live mainnet and testnet RPC reads with the core primitives that actually make the chain interesting to build on.</div>
+    <div class="specs">
+      <div class="spec"><strong>Live surface</strong><span>Reads from public RPC endpoints and refreshes automatically.</span></div>
+      <div class="spec"><strong>Focused scope</strong><span>No wallet friction, no fluff — just ecosystem structure.</span></div>
+      <div class="spec"><strong>Real angles</strong><span>x402, CCTP, oracles, SPNs, and RealFi use cases.</span></div>
+    </div>
+  </div>
+  <div class="hero-side">
+    <div class="feat f1">
+      <div class="feat-tag">▶ Network</div>
+      <h3>Live Chain Pulse</h3>
+      <p>Block height, gas price, and chain IDs from public Pharos RPC endpoints in real time.</p>
+    </div>
+    <div class="feat f2">
+      <div class="feat-tag">▶ Surface</div>
+      <h3>Built for Builders</h3>
+      <p>A lighter ecosystem entry point with live references, practical wedges, and cleaner structure.</p>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stat-bar">
+  <div class="stat" id="m1">
+    <div class="stat-label">Mainnet Block</div>
+    <div class="stat-value loading" id="mainnetBlock">Loading…</div>
+    <div class="stat-meta">Chain ID: <span id="mainnetChain" class="loading">loading</span></div>
+  </div>
+  <div class="stat" id="m2">
+    <div class="stat-label">Testnet Block</div>
+    <div class="stat-value loading" id="testnetBlock">Loading…</div>
+    <div class="stat-meta">Chain ID: <span id="testnetChain" class="loading">loading</span></div>
+  </div>
+  <div class="stat" id="m3">
+    <div class="stat-label">Mainnet Gas</div>
+    <div class="stat-value loading" id="mainnetGas">Loading…</div>
+    <div class="stat-meta">rpc.pharos.xyz</div>
+  </div>
+  <div class="stat" id="m4">
+    <div class="stat-label">Testnet Gas</div>
+    <div class="stat-value loading" id="testnetGas">Loading…</div>
+    <div class="stat-meta">atlantic.dplabs-internal.com</div>
+  </div>
+</div>
+
+<!-- FEED + PRIMITIVES -->
+<div class="row">
+  <div class="panel">
+    <div class="panel-head">
+      <h2>NETWORK PULSE</h2>
+      <div class="status" id="rpcStatus">initializing</div>
+      <p>Live reads from Pharos mainnet and Atlantic testnet public RPC endpoints.</p>
+    </div>
+    <div class="feed" id="terminalFeed">[boot] Pharos Alpha initializing...
+[wait] loading live RPC data...</div>
+    <div class="meta-row"><span>auto-refresh · 20s</span><span id="lastUpdated">waiting…</span></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>CORE PRIMITIVES</h2><p>The pieces that make Pharos worth paying attention to.</p></div>
+    <div class="cards">
+      <div class="card"><div class="card-bar bar-hot"></div><div><h4>x402</h4><p>Micropayment rails for pay-per-use APIs, agent-native commerce, and programmable access flows.</p></div></div>
+      <div class="card"><div class="card-bar bar-elec"></div><div><h4>Circle CCTP</h4><p>Native USDC transfer rails with a cleaner burn-and-mint model for cross-chain settlement.</p></div></div>
+      <div class="card"><div class="card-bar bar-yellow"></div><div><h4>Oracles + SPNs</h4><p>For trading, RWAs, market-aware automations, and custom execution surfaces.</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- BUILD ANGLES + REFS -->
+<div class="row">
+  <div class="panel">
+    <div class="panel-head"><h2>BUILD ANGLES</h2><p>Sharper directions that fit the ecosystem better than a generic landing page.</p></div>
+    <div class="cards">
+      <div class="card"><div class="card-bar bar-hot"></div><div><h4>Agent Commerce Surface</h4><p>Usage-based APIs, stablecoin settlement, and machine-to-machine flows built around x402.</p></div></div>
+      <div class="card"><div class="card-bar bar-elec"></div><div><h4>RealFi Infra Board</h4><p>Map RWAs, oracles, settlement rails, and execution patterns into one builder interface.</p></div></div>
+      <div class="card"><div class="card-bar bar-yellow"></div><div><h4>Builder Ops Layer</h4><p>Live entry for developers via status, explorers, testnet access, and primitives.</p></div></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>REFERENCES</h2><p>Fast jump points into the ecosystem and its public surfaces.</p></div>
+    <div class="cards">
+      <div class="card"><div class="card-bar bar-elec"></div><div><h4>Endpoints</h4><ul><li>Mainnet RPC: <span>rpc.pharos.xyz</span></li><li>Testnet RPC: <span>atlantic.dplabs-internal.com</span></li></ul></div></div>
+      <div class="card"><div class="card-bar bar-hot"></div><div><h4>Explorer + CCTP</h4><ul><li>PharosScan mainnet · Atlantic PharosScan testnet</li><li>SocialScan explorer · CCTP domain: <span>31</span></li></ul></div></div>
+    </div>
+    <div class="link-grid">
+      <a href="https://pharos.xyz" target="_blank">Main Site</a>
+      <a href="https://pharos.xyz/devhub" target="_blank">DevHub</a>
+      <a href="https://docs.pharos.xyz" target="_blank">Docs</a>
+      <a href="https://testnet.pharosnetwork.xyz/" target="_blank">Testnet</a>
+      <a href="https://www.pharosscan.xyz" target="_blank">Mainnet Scan</a>
+      <a href="https://atlantic.pharosscan.xyz/" target="_blank">Testnet Scan</a>
+      <a href="https://pharos.socialscan.io/" target="_blank">SocialScan</a>
+    </div>
+  </div>
+</div>
+
+<div class="bottom">
+  <span>PHAROS ALPHA · BUILDER INTELLIGENCE DASHBOARD</span>
+  <span class="sig">Made with 🤍 for the Pharos Ecosystem · By Kennyy</span>
+  <span id="clockEl">--:--:--</span>
+</div>
+
+</div>
+
+<script>
+setInterval(()=>{document.getElementById('clockEl').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});},1000);
+const E={mainnet:'https://rpc.pharos.xyz',testnet:'https://atlantic.dplabs-internal.com'};
+const terminal=document.getElementById('terminalFeed');
+const statusEl=document.getElementById('rpcStatus');
+const lastEl=document.getElementById('lastUpdated');
+function now(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+function hi(h){return parseInt(h,16);}
+function gwei(h){return(parseInt(h,16)/1e9).toFixed(2);}
+function set(id,v){const e=document.getElementById(id);if(e){e.textContent=v;e.classList.remove('loading');}}
+async function rpc(url,m,p=[]){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',method:m,params:p,id:1})});const d=await r.json();if(d.error)throw new Error(d.error.message);return d.result;}
+async function net(url){const[b,g,c]=await Promise.all([rpc(url,'eth_blockNumber'),rpc(url,'eth_gasPrice'),rpc(url,'net_version')]);return{block:hi(b).toLocaleString(),gas:`${gwei(g)} Gwei`,chain:c};}
+async function refresh(){const lines=[`[boot] PHAROS ALPHA`,`[time] ${now()}`,`[probe] checking mainnet + testnet RPCs…`];try{const[m,t]=await Promise.all([net(E.mainnet),net(E.testnet)]);set('mainnetBlock',m.block);set('testnetBlock',t.block);set('mainnetGas',m.gas);set('testnetGas',t.gas);set('mainnetChain',m.chain);set('testnetChain',t.chain);['m1','m2','m3','m4'].forEach(id=>document.getElementById(id)?.classList.add('loaded'));statusEl.textContent='LIVE';statusEl.classList.add('live');lines.push(`[OK] MAINNET · chain ${m.chain} · block ${m.block} · gas ${m.gas}`);lines.push(`[OK] TESTNET · chain ${t.chain} · block ${t.block} · gas ${t.gas}`);lines.push('[note] surfaces stable for builder dashboards and tooling');lines.push('[angle] agent commerce · settlement rails · RealFi infra');}catch(err){statusEl.textContent='DEGRADED';statusEl.classList.remove('live');lines.push(`[ERR] ${err.message}`);}terminal.textContent=lines.join('\n');lastEl.textContent=`last: ${now()}`;}
+refresh();setInterval(refresh,20000);
+</script>
+</body>
+</html>
